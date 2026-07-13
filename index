@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Программа возвращения · 4 недели</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#12151B;
+    --card:#1B1F27;
+    --card-2:#212632;
+    --text:#EDEEF0;
+    --muted:#9AA1AC;
+    --amber:#F2A93B;
+    --teal:#4FD1AE;
+    --red:#E8654F;
+    --red-dim:#E8654F1f;
+    --border:#2A2F3A;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; line-height:1.5; -webkit-font-smoothing:antialiased;}
+  .display{font-family:'Oswald',sans-serif; text-transform:uppercase; letter-spacing:0.02em;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+  a{color:inherit;}
+  .wrap{max-width:920px; margin:0 auto; padding:0 24px;}
+
+  .hero{padding:72px 0 40px; border-bottom:1px solid var(--border); position:relative; overflow:hidden;}
+  .eyebrow{color:var(--amber); font-family:'JetBrains Mono',monospace; font-size:13px; letter-spacing:0.12em; text-transform:uppercase; margin-bottom:18px; display:flex; align-items:center; gap:10px;}
+  .eyebrow::before{content:''; width:22px; height:1px; background:var(--amber); display:inline-block;}
+  h1{font-size:clamp(38px,7vw,64px); font-weight:700; line-height:0.98; margin-bottom:20px;}
+  h1 span{color:var(--amber);}
+  .hero-sub{color:var(--muted); font-size:17px; max-width:560px; margin-bottom:44px;}
+
+  .stat-row{display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--border); border:1px solid var(--border);}
+  .stat{background:var(--bg); padding:18px 16px;}
+  .stat .num{font-family:'JetBrains Mono',monospace; font-size:22px; color:var(--amber); font-weight:700;}
+  .stat .lbl{font-size:12px; color:var(--muted); margin-top:4px; text-transform:uppercase; letter-spacing:0.06em;}
+
+  .overall-progress{margin-top:48px; padding:24px; background:var(--card); border:1px solid var(--border);}
+  .overall-progress .cap{font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:14px; display:flex; justify-content:space-between;}
+  .overall-progress .cap b{color:var(--amber); font-family:'JetBrains Mono',monospace;}
+  .bar-track{position:relative; height:34px; background:var(--card-2); border:1px solid var(--border); overflow:hidden;}
+  .bar-fill{position:absolute; left:0; top:0; bottom:0; background:linear-gradient(90deg,#7a5420,var(--amber)); width:0%; transition:width .6s cubic-bezier(.16,1,.3,1); display:flex; align-items:center; justify-content:flex-end; padding-right:10px;}
+  .bar-fill span{font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700; color:#1a1200;}
+  .reset-row{margin-top:14px; display:flex; justify-content:flex-end;}
+  .reset-btn{background:none; border:1px solid var(--border); color:var(--muted); font-family:'JetBrains Mono',monospace; font-size:11px; padding:7px 12px; cursor:pointer; text-transform:uppercase; letter-spacing:0.05em; transition:all .2s;}
+  .reset-btn:hover{border-color:var(--red); color:var(--red);}
+
+  section{padding:56px 0;}
+  .section-head{display:flex; align-items:baseline; gap:16px; margin-bottom:28px; border-bottom:1px solid var(--border); padding-bottom:16px;}
+  .section-head .idx{font-family:'JetBrains Mono',monospace; color:var(--amber); font-size:14px;}
+  .section-head h2{font-size:28px; font-weight:600;}
+
+  .safety{background:var(--red-dim); border:1px solid #E8654F55; border-left:3px solid var(--red); padding:22px 24px; margin-bottom:18px;}
+  .safety h3{font-family:'Oswald',sans-serif; text-transform:uppercase; font-size:16px; color:var(--red); letter-spacing:0.04em; margin-bottom:10px;}
+  .safety ul{padding-left:18px; color:var(--text); font-size:15px;}
+  .safety li{margin-bottom:6px;}
+  .safety li b{color:var(--red);}
+
+  .rules-grid{display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--border); border:1px solid var(--border);}
+  .rule-card{background:var(--card); padding:22px;}
+  .rule-card h4{font-family:'Oswald',sans-serif; text-transform:uppercase; font-size:14px; color:var(--teal); margin-bottom:8px; letter-spacing:0.03em;}
+  .rule-card p{color:var(--muted); font-size:14px;}
+
+  .prog-table{width:100%; border-collapse:collapse; margin-top:8px;}
+  .prog-table th{font-family:'JetBrains Mono',monospace; font-size:11px; text-transform:uppercase; color:var(--muted); padding:10px; border-bottom:1px solid var(--border); text-align:left;}
+  .prog-table td{padding:12px 10px; border-bottom:1px solid #ffffff0d; font-size:14.5px;}
+  .prog-table td.mono{font-family:'JetBrains Mono',monospace; color:var(--amber); font-weight:600;}
+
+  .tabs{display:flex; gap:1px; background:var(--border); border:1px solid var(--border); overflow-x:auto;}
+  .tab-btn{flex:1; min-width:140px; background:var(--card); color:var(--muted); border:none; padding:16px 14px; font-family:'JetBrains Mono',monospace; font-size:13px; text-transform:uppercase; letter-spacing:0.04em; cursor:pointer; transition:all .2s ease; text-align:left;}
+  .tab-btn .pct{display:block; font-size:20px; color:var(--text); font-weight:700; margin-top:4px;}
+  .tab-btn .tab-done{display:block; font-size:11px; color:var(--teal); margin-top:3px;}
+  .tab-btn:hover{background:var(--card-2);}
+  .tab-btn.active{background:var(--card-2); color:var(--amber);}
+  .tab-btn.active .pct{color:var(--amber);}
+  .tab-btn.complete .pct::after{content:' ✓'; color:var(--teal);}
+
+  .week-panel{display:none; border:1px solid var(--border); border-top:none; padding:32px 28px; background:var(--card);}
+  .week-panel.active{display:block; animation:fade .35s ease;}
+  @keyframes fade{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);}}
+  .week-note{color:var(--muted); font-size:14px; margin-bottom:24px; padding-bottom:20px; border-bottom:1px solid var(--border);}
+
+  .day{margin-bottom:28px;}
+  .day:last-child{margin-bottom:0;}
+  .day-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; flex-wrap:wrap; gap:8px;}
+  .day-title{font-family:'Oswald',sans-serif; text-transform:uppercase; font-size:17px; letter-spacing:0.03em; display:flex; align-items:center; gap:10px;}
+  .day-title .tag{font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--bg); background:var(--teal); padding:2px 8px; text-transform:none; letter-spacing:0;}
+  .day-title .tag.legs{background:var(--amber);}
+  .day-progress{font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--muted);}
+  .day-progress b{color:var(--teal);}
+
+  table{width:100%; border-collapse:collapse; font-size:14.5px;}
+  th{text-align:left; font-family:'JetBrains Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:8px 10px; border-bottom:1px solid var(--border);}
+  td{padding:9px 10px; border-bottom:1px solid #ffffff0d; vertical-align:middle;}
+  td.wload{font-family:'JetBrains Mono',monospace; color:var(--amber); font-weight:600; white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  tr.done td{color:var(--muted);}
+  tr.done td.exname{text-decoration:line-through; text-decoration-color:var(--teal);}
+  tr.done td.wload{color:var(--muted);}
+
+  .check-cell{width:36px; text-align:center;}
+  .check-box{
+    width:20px; height:20px; border:1.5px solid var(--border); background:var(--card-2);
+    cursor:pointer; display:inline-flex; align-items:center; justify-content:center;
+    transition:all .15s ease; position:relative;
+  }
+  .check-box:hover{border-color:var(--amber);}
+  .check-box.checked{background:var(--teal); border-color:var(--teal);}
+  .check-box.checked::after{content:'✓'; color:#0c1712; font-size:13px; font-weight:700;}
+
+  footer{border-top:1px solid var(--border); padding:36px 0 60px; color:var(--muted); font-size:13px;}
+
+  @media (max-width:640px){
+    .wrap{padding:0 16px;}
+    .stat-row{grid-template-columns:1fr 1fr;}
+    .rules-grid{grid-template-columns:1fr;}
+    .hero{padding:40px 0 28px;}
+    h1{font-size:clamp(32px,10vw,46px);}
+    .hero-sub{font-size:15px; margin-bottom:32px;}
+    section{padding:32px 0;}
+    .section-head h2{font-size:22px;}
+    .overall-progress{padding:18px;}
+
+    /* sticky, scrollable week tabs */
+    .tabs{position:sticky; top:0; z-index:10; -webkit-overflow-scrolling:touch; scrollbar-width:none;}
+    .tabs::-webkit-scrollbar{display:none;}
+    .tab-btn{min-width:112px; padding:12px 10px;}
+    .tab-btn .pct{font-size:17px;}
+    .week-panel{padding:20px 14px;}
+
+    .day-head{align-items:flex-start;}
+    .day-title{font-size:15px;}
+
+    /* turn exercise tables into stacked cards */
+    table{font-size:14px;}
+    thead{display:none;}
+    tr{
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      padding:12px 2px;
+      border-bottom:1px solid var(--border);
+    }
+    tr:last-child{border-bottom:none;}
+    td{border:none; padding:2px 6px;}
+    td.check-cell{order:1; width:auto; padding-right:2px;}
+    td.exname{order:2; flex:1 1 auto; font-weight:600; font-size:14.5px; white-space:normal;}
+    tr td:nth-child(3){order:4; flex-basis:100%; padding-left:38px; font-size:12.5px; color:var(--muted); margin-top:2px;}
+    td.wload{order:3; margin-left:auto; font-size:13px;}
+    .check-box{width:24px; height:24px;}
+    .check-box.checked::after{font-size:15px;}
+  }
+
+  @media (max-width:640px){
+    .prog-table th:nth-child(1),.prog-table td:nth-child(1){width:44px;}
+    .prog-table{font-size:13px;}
+    .prog-table th,.prog-table td{padding:9px 6px;}
+  }
+
+  @media (max-width:400px){
+    .stat{padding:14px 12px;}
+    .stat .num{font-size:19px;}
+    .tab-btn{min-width:98px; font-size:12px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">Восстановление · после операции Мармара</div>
+    <h1>Загрузка<br>по <span>плану</span>,<br>не по памяти.</h1>
+    <p class="hero-sub">4 недели постепенного возврата к прежним весам. Отмечай, что сделал — прогресс сохраняется в этом браузере.</p>
+
+    <div class="stat-row">
+      <div class="stat"><div class="num">3×</div><div class="lbl">в неделю</div></div>
+      <div class="stat"><div class="num">4</div><div class="lbl">недели</div></div>
+      <div class="stat"><div class="num">30кг</div><div class="lbl">цель · жим</div></div>
+      <div class="stat"><div class="num">20кг</div><div class="lbl">цель · бицепс</div></div>
+    </div>
+
+    <div class="overall-progress">
+      <div class="cap"><span>Общий прогресс</span><b id="overallLabel">0 / 0 упражнений</b></div>
+      <div class="bar-track"><div class="bar-fill" id="overallBar"><span id="overallPct">0%</span></div></div>
+      <div class="reset-row"><button class="reset-btn" id="resetBtn">Сбросить отметки</button></div>
+    </div>
+  </div>
+
+  <section id="safety">
+    <div class="section-head"><span class="idx">01</span><h2>Правила безопасности</h2></div>
+    <div class="safety">
+      <h3>Главное ограничение</h3>
+      <ul>
+        <li><b>Никакого натуживания</b> (задержки дыхания под нагрузкой) — резко поднимает давление в паховой области. Выдох на каждом усилии.</li>
+        <li><b>Приседания и тяги со штангой с пола</b> — вводим только с 3–4 недели и с лёгким весом.</li>
+        <li><b>Прямые скручивания на пресс</b> — отложить на 2–3 недели, начинать с планки.</li>
+        <li>Любая тянущая боль, отёк или дискомфорт в зоне операции — <b>сразу стоп</b>, снижаем нагрузку вдвое на следующей тренировке.</li>
+      </ul>
+    </div>
+    <div class="rules-grid">
+      <div class="rule-card"><h4>Разминка</h4><p>5–7 минут перед каждой тренировкой: суставная гимнастика + лёгкое кардио.</p></div>
+      <div class="rule-card"><h4>Отдых между подходами</h4><p>60–90 секунд. Веса рабочие — многоповторный режим, не силовой максимум.</p></div>
+      <div class="rule-card"><h4>Диапазон повторений</h4><p>15–20 повторов в подходе. Последние 2–3 повтора — с усилием, но без потери техники.</p></div>
+      <div class="rule-card"><h4>Если что-то не так</h4><p>Тянет, ноет, есть отёчность после тренировки — пауза и консультация с врачом.</p></div>
+    </div>
+  </section>
+
+  <section id="progression">
+    <div class="section-head"><span class="idx">02</span><h2>Прогрессия весов</h2></div>
+    <table class="prog-table">
+      <thead><tr><th>Неделя</th><th>% от цели</th><th>Жим</th><th>Подъём на бицепс</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>60%</td><td class="mono">18 кг × 15</td><td class="mono">12 кг × 15</td></tr>
+        <tr><td>2</td><td>75%</td><td class="mono">22 кг × 15</td><td class="mono">15 кг × 15</td></tr>
+        <tr><td>3</td><td>88%</td><td class="mono">26 кг × 15</td><td class="mono">18 кг × 15</td></tr>
+        <tr><td>4</td><td>100%</td><td class="mono">30 кг × 15–18</td><td class="mono">20 кг × 15–18</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="plan">
+    <div class="section-head"><span class="idx">03</span><h2>План по дням</h2></div>
+    <div class="tabs" id="tabs"></div>
+    <div id="panels"></div>
+  </section>
+
+  <footer>
+    Это ориентировочный план восстановления, а не медицинское назначение. Если во время тренировки появляется боль, тянущее ощущение или отёчность в зоне операции — остановись и обратись к врачу.
+    Отметки о выполнении хранятся локально в этом браузере (localStorage) — если открыть план на другом устройстве или в другом браузере, прогресс не перенесётся.
+  </footer>
+</div>
+
+<script>
+const PLAN = [
+  {
+    week:1, pct:60, note:"Старт. Задача — вернуть телу привычку к нагрузке, не гнаться за весом. Ноги и пресс — по минимуму.",
+    days:[
+      {title:"День 1 · Верх тела", tag:"upper", exercises:[
+        ["Жим лёжа","3×15","18 кг"],
+        ["Тяга горизонтального блока","3×15","лёгкий"],
+        ["Жим гантелей сидя (плечи)","3×15","лёгкий"],
+        ["Разведение гантелей в стороны","3×15","лёгкий"],
+        ["Планка","3×20–30 сек","—"],
+        ["Ходьба на дорожке","15 мин","—"],
+      ]},
+      {title:"День 2 · Низ тела", tag:"legs", tagClass:"legs", exercises:[
+        ["Приседания с собственным весом","3×15–20","без веса"],
+        ["Выпады на месте","3×10 на ногу","без веса"],
+        ["Румынская тяга с гантелями","3×12","лёгкий"],
+        ["Подъёмы на носки","3×15","—"],
+        ["Велотренажёр","15–20 мин","—"],
+      ]},
+      {title:"День 3 · Верх + пресс лёгкий", tag:"upper", exercises:[
+        ["Жим лёжа","3×15","18 кг"],
+        ["Тяга гантели в наклоне","3×15","лёгкий"],
+        ["Подъём на бицепс","3×15","12 кг"],
+        ["Разгибания на трицепс","3×15","лёгкий"],
+        ["Боковая планка","2×20 сек / сторону","—"],
+      ]},
+    ]
+  },
+  {
+    week:2, pct:75, note:"Прибавляем вес и немного объёма. Следим за паховой областью после дня ног.",
+    days:[
+      {title:"День 1 · Верх тела", tag:"upper", exercises:[
+        ["Жим лёжа","3×15","22 кг"],
+        ["Тяга горизонтального блока","3×15","+10%"],
+        ["Жим гантелей сидя (плечи)","3×15","+10%"],
+        ["Разведение гантелей в стороны","3×15","+10%"],
+        ["Планка","3×30–40 сек","—"],
+        ["Ходьба на дорожке","18–20 мин","—"],
+      ]},
+      {title:"День 2 · Низ тела", tag:"legs", tagClass:"legs", exercises:[
+        ["Гоблет-присед с гантелей","3×15","лёгкая гантель"],
+        ["Выпады с гантелями","3×10 на ногу","лёгкий"],
+        ["Румынская тяга с гантелями","3×12","+10%"],
+        ["Подъёмы на носки","3×18","—"],
+        ["Лёгкий бег трусцой / велосипед","20–25 мин","—"],
+      ]},
+      {title:"День 3 · Верх + пресс лёгкий", tag:"upper", exercises:[
+        ["Жим лёжа","3×15","22 кг"],
+        ["Тяга гантели в наклоне","3×15","+10%"],
+        ["Подъём на бицепс","3×15","15 кг"],
+        ["Разгибания на трицепс","3×15","+10%"],
+        ["Боковая планка","2×30 сек / сторону","—"],
+      ]},
+    ]
+  },
+  {
+    week:3, pct:88, note:"Выходим к почти полным весам. Присед — уже с небольшим отягощением, если нет дискомфорта.",
+    days:[
+      {title:"День 1 · Верх тела", tag:"upper", exercises:[
+        ["Жим лёжа","3×15","26 кг"],
+        ["Тяга горизонтального блока","3×15","+15%"],
+        ["Жим гантелей сидя (плечи)","3×15","+15%"],
+        ["Разведение гантелей в стороны","3×15","+15%"],
+        ["Планка","3×40–50 сек","—"],
+        ["Ходьба / лёгкий бег","20 мин","—"],
+      ]},
+      {title:"День 2 · Низ тела", tag:"legs", tagClass:"legs", exercises:[
+        ["Приседания с гантелями (5–8 кг в руках)","3×15","лёгкий"],
+        ["Выпады с гантелями","3×12 на ногу","+15%"],
+        ["Румынская тяга с гантелями","3×12","+15%"],
+        ["Подъёмы на носки","3×20","—"],
+        ["Кардио","25 мин","—"],
+      ]},
+      {title:"День 3 · Верх + пресс лёгкий", tag:"upper", exercises:[
+        ["Жим лёжа","3×15","26 кг"],
+        ["Тяга гантели в наклоне","3×15","+15%"],
+        ["Подъём на бицепс","3×15","18 кг"],
+        ["Разгибания на трицепс","3×15","+15%"],
+        ["Планка (прямая + боковая)","3×40 сек","—"],
+      ]},
+    ]
+  },
+  {
+    week:4, pct:100, note:"Возврат к рабочим весам. Если всё чисто по ощущениям — дальше растёшь сверх этих цифр в обычном темпе.",
+    days:[
+      {title:"День 1 · Верх тела", tag:"upper", exercises:[
+        ["Жим лёжа","3×15–18","30 кг"],
+        ["Тяга горизонтального блока","3×15","обычный"],
+        ["Жим гантелей сидя (плечи)","3×15","обычный"],
+        ["Разведение гантелей в стороны","3×15","обычный"],
+        ["Планка","3×50–60 сек","—"],
+        ["Кардио","20–25 мин","—"],
+      ]},
+      {title:"День 2 · Низ тела", tag:"legs", tagClass:"legs", exercises:[
+        ["Приседания со штангой (лёгкий гриф)","3×15","20 кг"],
+        ["Выпады с гантелями","3×12 на ногу","обычный"],
+        ["Румынская тяга","3×12","обычный"],
+        ["Подъёмы на носки","3×20","—"],
+        ["Кардио","25–30 мин","—"],
+      ]},
+      {title:"День 3 · Верх + пресс лёгкий", tag:"upper", exercises:[
+        ["Жим лёжа","3×15–18","30 кг"],
+        ["Тяга гантели в наклоне","3×15","обычный"],
+        ["Подъём на бицепс","3×15–18","20 кг"],
+        ["Разгибания на трицепс","3×15","обычный"],
+        ["Планка (прямая + боковая)","3×45–60 сек","—"],
+      ]},
+    ]
+  },
+];
+
+const STORAGE_KEY = "gym-recovery-progress-v1";
+let state = {};
+try{ state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }catch(e){ state = {}; }
+
+function saveState(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+}
+
+function exId(w,d,e){ return "w"+w+"-d"+d+"-e"+e; }
+
+const tabsEl = document.getElementById('tabs');
+const panelsEl = document.getElementById('panels');
+
+PLAN.forEach((wk, wi)=>{
+  const btn = document.createElement('button');
+  btn.className = 'tab-btn' + (wi===0 ? ' active' : '');
+  btn.dataset.week = wk.week;
+  btn.innerHTML = 'Неделя '+wk.week+'<span class="pct">'+wk.pct+'%</span><span class="tab-done" data-weekdone="'+wk.week+'"></span>';
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.week-panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelector('.week-panel[data-week="'+wk.week+'"]').classList.add('active');
+  });
+  tabsEl.appendChild(btn);
+
+  const panel = document.createElement('div');
+  panel.className = 'week-panel' + (wi===0 ? ' active' : '');
+  panel.dataset.week = wk.week;
+
+  let daysHtml = '<div class="week-note">'+wk.note+'</div>';
+  wk.days.forEach((day, di)=>{
+    daysHtml += '<div class="day">';
+    daysHtml += '<div class="day-head"><div class="day-title">'+day.title+' <span class="tag'+(day.tagClass?' '+day.tagClass:'')+'">'+day.tag+'</span></div>';
+    daysHtml += '<div class="day-progress" data-daydone="'+wk.week+'-'+di+'"></div></div>';
+    daysHtml += '<table><tr><th class="check-cell"></th><th>Упражнение</th><th>Подходы × повторы</th><th>Вес</th></tr>';
+    day.exercises.forEach((ex, ei)=>{
+      const id = exId(wk.week, di, ei);
+      daysHtml += '<tr data-exrow="'+id+'">';
+      daysHtml += '<td class="check-cell"><div class="check-box" data-check="'+id+'"></div></td>';
+      daysHtml += '<td class="exname">'+ex[0]+'</td><td>'+ex[1]+'</td><td class="wload">'+ex[2]+'</td>';
+      daysHtml += '</tr>';
+    });
+    daysHtml += '</table></div>';
+  });
+  panel.innerHTML = daysHtml;
+  panelsEl.appendChild(panel);
+});
+
+function totalExercises(){
+  let t = 0;
+  PLAN.forEach(wk => wk.days.forEach(d => t += d.exercises.length));
+  return t;
+}
+function doneExercises(){
+  return Object.values(state).filter(Boolean).length;
+}
+
+function updateAll(){
+  // checkboxes
+  document.querySelectorAll('.check-box').forEach(cb=>{
+    const id = cb.dataset.check;
+    const on = !!state[id];
+    cb.classList.toggle('checked', on);
+    const row = document.querySelector('tr[data-exrow="'+id+'"]');
+    if(row) row.classList.toggle('done', on);
+  });
+
+  // per-day progress
+  PLAN.forEach(wk=>{
+    wk.days.forEach((day, di)=>{
+      const total = day.exercises.length;
+      let done = 0;
+      day.exercises.forEach((ex, ei)=>{ if(state[exId(wk.week, di, ei)]) done++; });
+      const el = document.querySelector('[data-daydone="'+wk.week+'-'+di+'"]');
+      if(el) el.innerHTML = '<b>'+done+'</b> / '+total+' выполнено';
+    });
+  });
+
+  // per-week tab progress
+  PLAN.forEach(wk=>{
+    let total = 0, done = 0;
+    wk.days.forEach((day, di)=>{
+      total += day.exercises.length;
+      day.exercises.forEach((ex, ei)=>{ if(state[exId(wk.week, di, ei)]) done++; });
+    });
+    const el = document.querySelector('[data-weekdone="'+wk.week+'"]');
+    if(el) el.textContent = done+'/'+total;
+    const tabBtn = document.querySelector('.tab-btn[data-week="'+wk.week+'"]');
+    if(tabBtn) tabBtn.classList.toggle('complete', done===total && total>0);
+  });
+
+  // overall
+  const total = totalExercises();
+  const done = doneExercises();
+  const pct = total ? Math.round((done/total)*100) : 0;
+  document.getElementById('overallLabel').textContent = done+' / '+total+' упражнений';
+  document.getElementById('overallBar').style.width = pct+'%';
+  document.getElementById('overallPct').textContent = pct+'%';
+}
+
+panelsEl.addEventListener('click', (e)=>{
+  const cb = e.target.closest('.check-box');
+  if(!cb) return;
+  const id = cb.dataset.check;
+  state[id] = !state[id];
+  saveState();
+  updateAll();
+});
+
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  if(confirm('Сбросить все отметки о выполнении?')){
+    state = {};
+    saveState();
+    updateAll();
+  }
+});
+
+updateAll();
+</script>
+
+</body>
+</html>
